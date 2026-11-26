@@ -1,26 +1,28 @@
-# Cita Pelu · propuesta de diseño navegable
+# App de citas para peluquerías · demo de la versión mínima
 
-Demo para tocar de la app con la que las clientas de una peluquería piden cita.
+Demo navegable de una app web para que las clientas de una peluquería pidan cita solas, y el salón lleve su agenda.
 
 **Ábrela aquí:** https://eleazarrc.github.io/cita-pelu-demo/
 
-- Un solo archivo HTML, sin librerías ni internet.
-- Se ve a pantalla completa en el móvil y dentro de un móvil dibujado en el ordenador.
-- **Datos inventados · sin IA real.** Ningún nombre, cita ni cifra es real. La lectura de fotos, los avisos y el WhatsApp están simulados.
+- Un solo archivo HTML. Se ve a pantalla completa en el móvil y dentro de un móvil dibujado en el ordenador.
+- **Datos inventados · sin back · sin IA.** Ningún salón, persona ni teléfono es real. Los avisos, los permisos, las invitaciones y el QR están simulados.
 
 ## Qué enseña
 
-**Lo básico, bien hecho:** persona → servicio → día → hora; precio cerrado y hora de salida; calendario que enseña los huecos; cambiar o cancelar en un toque; avísame si se libera antes.
-
-**Lo que nos distingue (deducido, falta comparar con la competencia):** reserva con una foto; looks reales de cada peluquera; tu cita en directo (retrasos); ¿charla o rato tranquilo?; repetir lo de siempre.
+- **Clienta:** elige peluquero (o «Me da igual»), servicios, día y hora libres, y reserva **sin cuenta** en unos 5 toques. Luego puede cambiar o cancelar su cita.
+- **Salón:** agenda por peluquero, citas por teléfono, bloqueos, clientas, equipo con vacaciones, servicios con precio fijo o «desde», e imagen del salón (color, estilo claro u oscuro, logo).
+  - **Jefe:** lo ve y lo configura todo.
+  - **Peluquero:** ve la agenda de todo el equipo.
+- **Comercial:** sus salones y el alta de uno nuevo.
+- **Todo va sobre los mismos datos:** lo que reserva la clienta aparece al momento en la agenda del salón.
 
 ## Enlaces directos
 
 | Enlace | Abre |
 |---|---|
-| `?ver=1` … `?ver=10` | Cada una de las 10 funciones de la lista |
-| `?ver=looks` · `?ver=citas` · `?ver=perfil` | Esa pestaña |
-| `?ver=reservar` · `?ver=foto` · `?ver=directo` | Pedir cita, reservar con foto, cita en directo |
-| `?tema=noche` | Modo noche |
+| `?ver=reservar` · `?ver=horas` · `?ver=reservado` · `?ver=mi-cita` | Pasos de la clienta |
+| `?ver=agenda` · `?ver=nueva-cita` · `?ver=equipo` · `?ver=imagen` | Pantallas del salón |
+| `?ver=peluquero` · `?ver=comercial` | Otros papeles |
+| `?salon=barberia` | Barbería con estilo oscuro |
 
-La primera versión (la agenda del salón) sigue en [`v1.html`](https://eleazarrc.github.io/cita-pelu-demo/v1.html).
+Versiones anteriores, de otra etapa: [`v1.html`](https://eleazarrc.github.io/cita-pelu-demo/v1.html) (agenda del salón) y [`v2.html`](https://eleazarrc.github.io/cita-pelu-demo/v2.html) (con extras).
