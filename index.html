@@ -98,6 +98,12 @@ svg { flex:none; }
 .gfoot { display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-top:16px; font-size:12.5px; color:var(--tinta-2); }
 .gfoot button { display:inline-flex; gap:6px; align-items:center; font-weight:600; color:var(--tinta); background:var(--superficie); border:1px solid var(--linea); padding:8px 12px; border-radius:999px; }
 
+/* ---------- Modos de un solo papel (?modo=cliente|jefe|peluquero) ---------- */
+.modo-links { display:flex; align-items:center; gap:14px; font-size:13px; }
+.modo-links a, .modo-links button { color:var(--tinta-2); font-weight:600; text-decoration:underline; text-underline-offset:2px; white-space:nowrap; }
+body.modo #guide { display:none; }
+#mmodo { display:none; }
+
 /* ---------- Franja del móvil ---------- */
 #mstrip, #glist { display:none; }
 @media (max-width:820px) {
@@ -105,6 +111,12 @@ svg { flex:none; }
   body { min-height:0; }
   #top, #guide { display:none; }
   #mstrip { display:block; height:62px; background:#1D1916; color:#F6F2EC; }
+  body.modo #mstrip { height:26px; }
+  body.modo .ms1, body.modo .ms2 { display:none; }
+  body.modo #mmodo { display:flex; align-items:center; justify-content:space-between; gap:8px; height:26px; padding:0 10px; font-size:11.5px; color:#CFC4B8; font-family:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #mmodo > span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  #mmodo .modo-links { gap:12px; font-size:11.5px; flex:none; }
+  #mmodo .modo-links a, #mmodo .modo-links button { color:#F6F2EC; min-height:26px; display:inline-flex; align-items:center; }
   .ms1 { display:flex; align-items:center; gap:5px; height:44px; padding:0 6px; }
   .ms1 .seg { background:#2E2824; border-color:#3D3530; padding:2px; }
   .ms1 .seg button { min-height:32px; padding:0 7px; font-size:12.5px; color:#CFC4B8; font-family:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -113,6 +125,7 @@ svg { flex:none; }
   .ms2 { height:18px; font-size:11px; line-height:16px; text-align:center; color:#CFC4B8; letter-spacing:.01em; }
   .layout { display:block; padding:0; }
   #device { width:100%; height:calc(100vh - 62px); height:calc(100dvh - 62px); padding:0; border-radius:0; box-shadow:none; background:none; }
+  body.modo #device { height:calc(100vh - 26px); height:calc(100dvh - 26px); }
   #screen { width:100%; height:100%; border-radius:0; }
   .status, .url { display:none !important; }
   body.gopen #glist { display:block; position:fixed; inset:0; z-index:100; }
@@ -323,7 +336,7 @@ svg { flex:none; }
 .demo-ctl { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:18px; padding:8px 10px; border:1.5px dashed var(--tinta-2); border-radius:12px; font-size:12.5px; color:var(--tinta-2); }
 .demo-ctl .seg button { min-height:30px; font-size:13px; padding:0 12px; }
 .demo-nota { margin-top:14px; padding:10px 12px; border:1.5px dashed var(--tinta-2); border-radius:12px; font-size:13.5px; color:var(--tinta-2); display:flex; gap:10px; align-items:center; justify-content:space-between; text-align:left; }
-.demo-nota button { font-weight:700; color:var(--marca-tinta); white-space:nowrap; }
+.demo-nota button, .demo-nota a { font-weight:700; color:var(--marca-tinta); white-space:nowrap; text-decoration:none; }
 .cita-grande { font-family:var(--fuente-titulo); font-weight:var(--peso-titulo); text-transform:var(--mayus-titulo); letter-spacing:var(--espacio-titulo); font-size:24px; line-height:1.15; margin:6px 0 2px; }
 .lista-simple { display:grid; gap:8px; margin-top:10px; }
 .lista-simple > * { display:flex; align-items:center; gap:12px; padding:12px; border-radius:12px; background:var(--superficie-2); border:1px solid var(--linea); text-align:left; width:100%; }
@@ -510,7 +523,7 @@ svg { flex:none; }
   <div class="sel-top" id="sel-top"></div>
   <span class="tag-demo">datos inventados · sin back · sin IA</span>
 </header>
-<div id="mstrip"><div class="ms1" id="ms1"></div><div class="ms2">datos inventados · sin back · sin IA · jue 26-11-2026, 10:40</div></div>
+<div id="mstrip"><div id="mmodo"></div><div class="ms1" id="ms1"></div><div class="ms2">datos inventados · sin back · sin IA · jue 26-11-2026, 10:40</div></div>
 <div class="layout">
   <div id="device"><div id="screen"></div></div>
   <aside id="guide" class="g" aria-label="Funciones de la demo"></aside>
@@ -807,6 +820,50 @@ const after = (ms, f) => { TIMERS.push(setTimeout(() => { try { f(); } catch (e)
 const clearT = () => { TIMERS.forEach(clearTimeout); TIMERS = []; };
 function fallo(donde, e) { window.__err.push(donde + ': ' + (e && e.message || e)); console.error(e); }
 
+/* ---------- Lo que se recuerda en este móvil (localStorage) ----------
+   Se guarda tras cada cambio y se carga al abrir. Si el navegador no deja
+   (navegación privada, data:), la demo funciona igual pero sin recordar.
+   Para invalidar lo guardado en todos los móviles, sube la versión de la clave. */
+const CLAVE = 'peluhora-demo-v1';
+let NO_GUARDAR = false, ultimoGuardado = '';
+function guardar() {
+  if (NO_GUARDAR) return;
+  try {
+    const txt = JSON.stringify({ uid:UID, S });
+    if (txt === ultimoGuardado) return;
+    localStorage.setItem(CLAVE, txt); ultimoGuardado = txt;
+  } catch (e) { /* sin almacenamiento: no se recuerda */ }
+}
+function cargar() {
+  try {
+    const txt = localStorage.getItem(CLAVE); if (!txt) return null;
+    const d = JSON.parse(txt);
+    if (!d || !d.S || !d.S.salones || !d.S.salones[d.S.sid] || !d.S.c || !d.S.p) return null;
+    const s = d.S;
+    // Lo pasajero no se recupera: paneles abiertos, avisos de un momento, «reservando…»
+    s.sheet = null; s.dlg = null; s.toast = null; s.c.reservando = false;
+    if (s.flota) s.flota.visto = false;
+    UID = Math.max(UID, +d.uid || 1);
+    ultimoGuardado = txt;
+    return s;
+  } catch (e) { return null; }
+}
+function borrarGuardado() { try { localStorage.removeItem(CLAVE); } catch (e) { /* nada que borrar */ } }
+
+/* ---------- Modo de un solo papel ---------- */
+const MODOS = { cliente:'cliente', clienta:'cliente', jefe:'jefe', jefa:'jefe', peluquero:'peluquero', peluquera:'peluquero', pelu:'peluquero' };
+const MODO_TXT = { cliente:'Clienta', jefe:'Jefe', peluquero:'Peluquero' };
+let MODO = null;   // 'cliente' | 'jefe' | 'peluquero'
+function enCasaModo() {
+  if (MODO === 'cliente') return S.vista === 'clienta';
+  return S.vista === 'salon' && S.papel === (MODO === 'jefe' ? 'jefe' : 'pelu');
+}
+function irModo() {
+  if (MODO === 'cliente') { S.vista = 'clienta'; S.c.pant = 'c1'; S.c.bk = null; S.c.desdeIcono = false; return; }
+  if (MODO === 'jefe') { S.papel = 'jefe'; irPanel({ fecha:HOY, filtro:'todos', q:'' }); return; }
+  S.papel = 'pelu'; irPanel({ fecha:HOY, filtro:SAL().pelus[1].id, q:'' });
+}
+
 /* ---------- Accesos al estado ---------- */
 const SAL = () => S.salones[S.sid];
 const pelu = id => SAL().pelus.find(p => p.id === id);
@@ -1074,7 +1131,7 @@ function vC5() {
       </div>
       <div class="centro mt4"><button class="enlace" data-act="c-ver:${c.id}">Cambiar o cancelar ${ico('sig', 16)}</button></div>
       ${tarjetaAvisos(sal)}
-      <div class="demo-nota"><span>Demo: el salón ya la tiene en su agenda.</span><button data-act="ir-cita:${c.id}">Verla ›</button></div>
+      <div class="demo-nota"><span>Demo: el salón ya la tiene en su agenda.</span>${MODO === 'cliente' ? '<a href="?modo=jefe">Verla como jefe ›</a>' : `<button data-act="ir-cita:${c.id}">Verla ›</button>`}</div>
     </div></div>`;
 }
 function vC6() {
@@ -1685,6 +1742,16 @@ function renderTop() {
   const sal = SAL(), j = jefeDe(sal), pe = sal.pelus[1];
   const seg1 = `<div class="seg" role="group" aria-label="Vista"><button class="${S.vista === 'clienta' ? 'on' : ''}" data-act="vista:clienta">Clienta</button><button class="${S.vista === 'salon' ? 'on' : ''}" data-act="vista:salon">Salón</button><button class="${S.vista === 'comercial' ? 'on' : ''}" data-act="vista:comercial">Comercial</button></div>`;
   const seg2 = (corto) => S.vista === 'salon' ? `<div class="seg" role="group" aria-label="Papel"><button class="${S.papel === 'jefe' ? 'on' : ''}" data-act="papel:jefe">${corto ? 'Jefe' : `Jefe (${esc(j.n)})`}</button><button class="${S.papel === 'pelu' ? 'on' : ''}" data-act="papel:pelu">${corto ? 'Peluquero' : `Peluquero (${esc(pe.n)})`}</button></div>` : '';
+  if (MODO) {
+    const nombre = MODO_TXT[MODO], volver = enCasaModo() ? '' : `<button data-act="modo-volver">‹ ${MODO === 'cliente' ? 'Volver' : 'Volver al panel'}</button>`;
+    const links = `<div class="modo-links">${volver}<a href="${esc(location.pathname)}">Ver toda la demo</a><button data-act="reiniciar">Empezar de cero</button></div>`;
+    $('#marca-demo').innerHTML = `${ico('tijera', 18)} App de citas <span>· demo · ${nombre}</span>`;
+    $('#sel-top').innerHTML = links;
+    $('#mmodo').innerHTML = `<span>Demo · ${nombre}</span>${links}`;
+    $('#ms1').innerHTML = '';
+    return;
+  }
+  $('#mmodo').innerHTML = '';
   $('#marca-demo').innerHTML = `${ico('tijera', 18)} App de citas <span>· demo de la versión mínima</span>`;
   $('#sel-top').innerHTML = seg1 + seg2(false);
   $('#ms1').innerHTML = seg1 + seg2(true) + `<button class="btn-lista" data-act="glist" aria-label="Ver la lista de funciones">${ico('lista', 16)}${S.vista === 'salon' ? '' : ' Funciones'}</button>`;
@@ -1722,8 +1789,9 @@ function render() {
     else if (FRESH.foco) { const el = sc.querySelector(FRESH.foco); if (el) el.focus({ preventScroll:true }); }
     if (FRESH.ver && main) { const el = sc.querySelector(FRESH.ver); if (el) main.scrollTop = Math.max(0, el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 90); }
     lastKey = key; FRESH = {};
-    const g = guiaHtml(); $('#guide').innerHTML = g; $('#glin').innerHTML = g;
+    if (!MODO) { const g = guiaHtml(); $('#guide').innerHTML = g; $('#glin').innerHTML = g; }
   } catch (e) { fallo('render', e); }
+  guardar();
 }
 let toastTimer = null;
 function toast(msg, opt = {}) {
@@ -1817,7 +1885,9 @@ function act_(a) {
     case 'salon': nav(); S.sid = x; S.c.pant = 'c1'; S.c.bk = null; S.c.form = { nombre:'', tel:'', email:'' }; Object.assign(S.p, { fecha:HOY, filtro:S.papel === 'pelu' ? SAL().pelus[1].id : 'todos', clienta:null, pelu:null, serv:null, q:'' }); S.flota = null; break;
     case 'fn': abrirFn(x); return;
     case 'glist': document.body.classList.toggle('gopen'); return;
-    case 'reiniciar': clearT(); clearTimeout(toastTimer); clearTimeout(flotaT); S = estadoInicial(); lastKey = ''; document.body.classList.remove('gopen'); break;
+    case 'reiniciar': document.body.classList.remove('gopen'); abrirHoja({ tipo:'confirm', titulo:'¿Empezar de cero?', texto:'Se borra lo que se ha hecho en la demo en este móvil (citas, bloqueos, cambios y salones nuevos) y vuelve a estar como al principio.', si:'reiniciar-si', siTxt:'Sí, empezar de cero', peligro:true }); break;
+    case 'reiniciar-si': clearT(); clearTimeout(toastTimer); clearTimeout(flotaT); NO_GUARDAR = true; borrarGuardado(); S = estadoInicial(); lastKey = ''; if (MODO) irModo(); try { location.reload(); } catch (e) { NO_GUARDAR = false; } break;
+    case 'modo-volver': nav(); if (MODO === 'cliente') S.vista = 'clienta'; else { S.vista = 'salon'; S.papel = MODO === 'jefe' ? 'jefe' : 'pelu'; } break;
     case 'toast': toast(a.slice(6)); break;
     case 'deshacer': if (UNDO) { const u = UNDO; UNDO = null; u(); toast('Deshecho.'); } break;
     case 'cerrar-hoja': S.sheet = null; break;
@@ -2158,15 +2228,21 @@ function abrirFn(id) {
   render();
 }
 window.act = act; window.abrirFn = abrirFn;
+// Para probar los modos sin cambiar la URL (el panel integrado pierde los parámetros)
+window.ponerModo = mm => { MODO = MODOS[mm] || null; document.body.classList.toggle('modo', !!MODO); if (MODO) { nav(); irModo(); } lastKey = ''; render(); };
 window.demo = { get S() { return S; }, SAL, huecos, colores, contraste };
 
 S = estadoInicial();
 (function arranque() {
   const q = new URLSearchParams(location.search);
-  const sal = SALON_DE[(q.get('salon') || '').toLowerCase()]; if (sal) S.sid = sal;
+  const guardado = cargar(); if (guardado) S = guardado;
+  const sal = SALON_DE[(q.get('salon') || '').toLowerCase()];
+  if (sal && sal !== S.sid) { S.sid = sal; S.c.pant = 'c1'; S.c.bk = null; Object.assign(S.p, { fecha:HOY, filtro:'todos', clienta:null, pelu:null, serv:null, q:'' }); S.flota = null; }
   if ((q.get('vista') || '').toLowerCase() === 'salon') irPanel({ fecha:HOY });
   if ((q.get('vista') || '').toLowerCase() === 'comercial') S.vista = 'comercial';
   if (/^pelu/.test((q.get('papel') || '').toLowerCase())) { S.papel = 'pelu'; irPanel({ fecha:HOY, filtro:SAL().pelus[1].id }); }
+  const m = MODOS[(q.get('modo') || '').toLowerCase()];
+  if (m) { MODO = m; document.body.classList.add('modo'); irModo(); }
   const v = (q.get('ver') || '').toLowerCase();
   if (FNS.some(f => f[1] === v)) return abrirFn(v);
   render();
