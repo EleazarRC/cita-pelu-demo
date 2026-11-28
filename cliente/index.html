@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>App de citas · demo · Clienta</title>
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
 <meta http-equiv="refresh" content="0; url=../?modo=cliente">
-<script>location.replace('../?modo=cliente' + location.hash);</script>
+<script>location.replace('../?modo=cliente' + location.search.replace(/^\?/, '&') + location.hash);</script>
 <style>body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F6F2EC;color:#1D1916;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px;text-align:center}a{color:#7A4E3A;font-weight:700}</style>
 </head>
 <body>

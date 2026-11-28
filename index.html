@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Demo · versión mínima de la app de citas</title>
-<meta name="description" content="Demo navegable de la versión mínima: la clienta pide cita y el salón la ve en su agenda. Datos inventados, sin back.">
+<meta name="description" content="Demo navegable de la versión mínima: el cliente pide cita y el salón la ve en su agenda. Datos inventados, sin back.">
+<meta name="color-scheme" content="light">
+<!-- Analítica (Umami, sin cookies): el ID está en web-peluhora/analitica.js, publicado en peluhora.com. -->
+<script src="https://peluhora.com/analitica.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Oswald:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -14,6 +17,8 @@
    Estilo: DISENO.md (A cálido por defecto, B oscuro para barberías).
    Iconos: trazos de Lucide (licencia ISC) dentro del código.
    ========================================================= */
+
+:root { color-scheme:light; }   /* siempre claro, aunque el móvil esté en modo oscuro */
 
 /* ---------- Temas: solo cambian variables ---------- */
 [data-tema="a"] {
@@ -852,7 +857,7 @@ function borrarGuardado() { try { localStorage.removeItem(CLAVE); } catch (e) { 
 
 /* ---------- Modo de un solo papel ---------- */
 const MODOS = { cliente:'cliente', clienta:'cliente', jefe:'jefe', jefa:'jefe', peluquero:'peluquero', peluquera:'peluquero', pelu:'peluquero' };
-const MODO_TXT = { cliente:'Clienta', jefe:'Jefe', peluquero:'Peluquero' };
+const MODO_TXT = { cliente:'Cliente', jefe:'Jefe', peluquero:'Peluquero' };
 let MODO = null;   // 'cliente' | 'jefe' | 'peluquero'
 function enCasaModo() {
   if (MODO === 'cliente') return S.vista === 'clienta';
@@ -1187,7 +1192,7 @@ function vNoti() {
     <div class="fecha">${cap(DIA[WD(antes)])}, ${dnum(antes)} de ${MES[mnum(antes)]}</div>
     <div class="reloj">${hm(c.ini)}</div>
     <button class="noti ${FRESH.noti ? 'anim' : ''}" data-act="noti-abrir">${iconoApp(sal, 38)}<span class="tx"><span class="cab"><b style="font-size:13px;display:inline">${esc(sal.corto.toUpperCase())}</b><span>ahora</span></span><b>Mañana tienes cita</b>Mañana a las ${hm(c.ini)} tienes cita en ${esc(sal.nombre)}. ¿Cambiar o cancelar?</span></button>
-    <div class="explica"><b>Demo:</b> así le llega a la clienta el día antes, a la misma hora de la cita. Si no tiene avisos, le llega el mismo texto por correo; y si añadió la cita a su calendario, también le suena la alarma. El SMS es un extra de pago del salón. <button data-act="noti-abrir">Tocar el aviso ›</button></div>
+    <div class="explica"><b>Demo:</b> así le llega el recordatorio al cliente el día antes. En la app de verdad le llega por WhatsApp, si marcó la casilla al reservar, o si no por correo; y si añadió la cita a su calendario, también le suena la alarma. El SMS es un extra de pago del salón. <button data-act="noti-abrir">Tocar el aviso ›</button></div>
   </div>`;
 }
 
@@ -1212,7 +1217,7 @@ function vAgenda() {
   let cuerpo = '', dato = '';
   if (cerr) {
     let sig = sumD(f, 1); while (cerradoTxt(sal, sig)) sig = sumD(sig, 1);
-    cuerpo = `<div class="pcuerpo">${vacio('calX', cap(cerr.replace(': el salón cierra', '')), 'Ese día no sale en la app de las clientas.', `<button class="btn" data-act="ag-ir:${sig}">Ir al ${fMedia(sig)} ${ico('sig', 18)}</button>`)}</div>`;
+    cuerpo = `<div class="pcuerpo">${vacio('calX', cap(cerr.replace(': el salón cierra', '')), 'Ese día no sale en la app de los clientes.', `<button class="btn" data-act="ag-ir:${sig}">Ir al ${fMedia(sig)} ${ico('sig', 18)}</button>`)}</div>`;
     dato = 'Cerrado';
   } else {
     const [A, B] = rangoDia(sal, wd), H = Math.round((B - A) * PX), y = m => Math.round((m - A) * PX);
@@ -1255,7 +1260,7 @@ function vAgenda() {
 }
 function bloqueCita(c, p, y, multi) {
   const cl = cli(c.cid), top = y(c.ini) + 1, h = Math.max(y(c.fin) - y(c.ini) - 2, 16);
-  const nm = cl ? nombreCorto(cl.n) : 'Clienta borrada';
+  const nm = cl ? nombreCorto(cl.n) : 'Cliente borrado';
   const etq = c.estado === 'novino' ? '<span class="etq rojo">No vino</span>' : c.estado === 'vino' ? '<span class="etq ok">Vino</span>' : '';
   const pasada = ABS(c.fecha, c.fin) <= NOW && c.estado === 'ok';
   const org = `<span class="org" title="${c.origen === 'online' ? 'Reservada online' : 'Apuntada a mano'}">${ico(c.origen === 'online' ? 'web' : 'lapiz', 12)}</span>`;
@@ -1275,9 +1280,9 @@ function vClientas() {
     return `<button class="fila" data-act="cli-abrir:${c.id}"><span class="iniciales sm" style="background:var(--pelu-${tonoDe(c.n)})">${esc(inicialesDe(c.n))}</span><span class="tx"><b>${esc(c.n)}</b><span>${esc(c.tel)} · ${pas[0] ? fNum(pas[0].fecha) : 'sin citas pasadas'}</span></span><span class="der">${nv ? `<span class="etq ambar">${ico('alerta', 12)} ${nv} no vino</span>` : ''}${ico('sig', 18)}</span></button>`;
   };
   return `<div class="scroll" data-sc="clientas"><div class="pcab">${cabPanel()}</div><div class="pcuerpo">
-    <div class="cab-sec"><h1 class="titulo-l">Clientas <span class="cuenta">${lista.length}</span></h1>${yo ? `<div class="seg"><button class="${S.p.cliFiltro === 'mias' ? 'on' : ''}" data-act="cli-f:mias">Mías</button><button class="${S.p.cliFiltro === 'todas' ? 'on' : ''}" data-act="cli-f:todas">Todas</button></div>` : ''}</div>
-    <div class="campo buscar">${ico('buscar', 20)}<input data-in="cli-q" type="search" placeholder="Nombre o teléfono" aria-label="Buscar clienta" value="${esc(S.p.q)}" autocomplete="off"></div>
-    <div class="filas">${lista.map(fila).join('') || `<p class="secundario mt16">No hay ninguna clienta con «${esc(S.p.q)}».</p>`}</div>
+    <div class="cab-sec"><h1 class="titulo-l">Clientes <span class="cuenta">${lista.length}</span></h1>${yo ? `<div class="seg"><button class="${S.p.cliFiltro === 'mias' ? 'on' : ''}" data-act="cli-f:mias">Mías</button><button class="${S.p.cliFiltro === 'todas' ? 'on' : ''}" data-act="cli-f:todas">Todas</button></div>` : ''}</div>
+    <div class="campo buscar">${ico('buscar', 20)}<input data-in="cli-q" type="search" placeholder="Nombre o teléfono" aria-label="Buscar cliente" value="${esc(S.p.q)}" autocomplete="off"></div>
+    <div class="filas">${lista.map(fila).join('') || `<p class="secundario mt16">No hay ningún cliente con «${esc(S.p.q)}».</p>`}</div>
   </div></div>`;
 }
 function vFichaClienta() {
@@ -1295,7 +1300,7 @@ function vFichaClienta() {
     filas += `<button class="cita-fila" data-act="d3:${x.id}"><span class="fecha-c"><b>${dnum(x.fecha)}</b><small>${DIAC[WD(x.fecha)]}</small></span><span class="tx" style="flex:1;min-width:0"><b class="cortar" style="display:block">${esc(srvNombres(x.srvs))}</b><span class="secundario">${hm(x.ini)} · con ${esc(pelu(x.pid) ? pelu(x.pid).n : '—')}</span></span>${x.estado === 'novino' ? '<span class="etq rojo">No vino</span>' : ''}</button>`;
   }
   return `<div class="scroll" data-sc="ficha-cli"><div class="pcab">${cabPanel()}</div><div class="pcuerpo">
-    <button class="enlace" data-act="cli-cerrar">${ico('atras', 18)} Clientas</button>
+    <button class="enlace" data-act="cli-cerrar">${ico('atras', 18)} Clientes</button>
     <div class="ficha-cab"><span class="iniciales xl" style="background:var(--pelu-${tonoDe(c.n)})">${esc(inicialesDe(c.n))}</span><div><h1 class="titulo-l">${esc(c.n)}</h1><div class="secundario">${esc(c.tel)}${c.mail ? ' · ' + esc(c.mail) : ''}</div></div></div>
     <div class="fila-botones izq"><button class="btn sm" data-act="llamar-cli:${c.id}">${ico('tel', 16)} Llamar</button><button class="btn sm" data-act="d2cli:${c.id}">${ico('calMas', 16)} Nueva cita</button></div>
     <p class="secundario mt12">${suyas.length} ${suyas.length === 1 ? 'cita' : 'citas'} en total${nv ? ` · <b style="color:var(--error)">${nv} no vino</b>` : ''}</p>
@@ -1303,7 +1308,7 @@ function vFichaClienta() {
     <div class="campo"><label for="nota">Nota corta</label><input id="nota" data-in="nota:${c.id}" maxlength="60" placeholder="Por ejemplo: prefiere mañanas" value="${esc(c.nota)}"><div class="ayuda">No es para datos de salud ni alergias.</div></div>
     <div class="seg mt16"><button class="${S.p.fichaTab === 'proximas' ? 'on' : ''}" data-act="ficha-tab:proximas">Próximas (${prox.length})</button><button class="${S.p.fichaTab === 'pasadas' ? 'on' : ''}" data-act="ficha-tab:pasadas">Pasadas (${pas.length})</button></div>
     <div>${filas || `<p class="secundario mt12">${S.p.fichaTab === 'proximas' ? 'No tiene citas próximas.' : 'Todavía no ha venido.'}</p>`}</div>
-    ${!yo ? `<div class="mt24"><button class="enlace rojo" data-act="cli-borrar:${c.id}">${ico('papelera', 16)} Borrar clienta</button><p class="pequeno" style="margin:0">Borra sus datos y sus citas. Lo pide la ley si ella lo solicita.</p></div>` : ''}
+    ${!yo ? `<div class="mt24"><button class="enlace rojo" data-act="cli-borrar:${c.id}">${ico('papelera', 16)} Borrar cliente</button><p class="pequeno" style="margin:0">Borra sus datos y sus citas. Lo pide la ley si lo solicita.</p></div>` : ''}
   </div></div>`;
 }
 function diasTrabaja(p) {
@@ -1367,7 +1372,7 @@ function vServicios() {
   return `<div class="scroll" data-sc="servicios"><div class="pcab">${cabPanel()}</div><div class="pcuerpo">
     <div class="cab-sec"><h1 class="titulo-l">Servicios <span class="cuenta">${sal.servicios.length}</span></h1><button class="btn sm" data-act="sv-nuevo">${ico('mas', 16)} Añadir</button></div>
     <div class="filas">${sal.servicios.map(s => `<button class="fila" data-act="sv-abrir:${s.id}"><span style="color:var(--tinta-2)">${ico('asa', 18)}</span><span class="tx"><b>${esc(s.n)}</b><span>${durT(s.d)} · ${precioTxt(s.p, s.t === 'desde')}</span></span><span class="der">${s.online ? '' : '<span class="etq">Solo en el salón</span>'}${ico('sig', 18)}</span></button>`).join('')}</div>
-    <p class="pequeno mt12">El precio se escribe igual que lo verá la clienta.</p>
+    <p class="pequeno mt12">El precio se escribe igual que lo verá el cliente.</p>
   </div></div>`;
 }
 function vFichaServicio() {
@@ -1376,15 +1381,15 @@ function vFichaServicio() {
   return `<div class="scroll" data-sc="ficha-srv"><div class="pcab">${cabPanel()}</div><div class="pcuerpo">
     <button class="enlace" data-act="sv-cerrar">${ico('atras', 18)} Servicios</button>
     <h1 class="titulo-l">${e.id ? 'Editar servicio' : 'Nuevo servicio'}</h1>
-    <div class="etiqueta mt12">Así lo verá la clienta</div>
+    <div class="etiqueta mt12">Así lo verá el cliente</div>
     <div class="vprev">${servicioCard(prev, false, '')}</div>
     <div class="campo"><label for="svn">Nombre</label><input id="svn" data-in="sv-n" maxlength="40" value="${esc(d.n)}" class="${e.err && !d.n.trim() ? 'mal' : ''}">${e.err && !d.n.trim() ? `<div class="err">${ico('alerta', 16)} Ponle un nombre</div>` : ''}</div>
     <div class="campo"><span class="etiqueta">Duración</span><div class="stepper"><button data-act="sv-dur:-15" aria-label="Quitar 15 minutos" ${d.d <= 15 ? 'disabled style="opacity:.4"' : ''}>${ico('menos')}</button><b>${durT(d.d)}</b><button data-act="sv-dur:15" aria-label="Añadir 15 minutos" ${d.d >= 300 ? 'disabled style="opacity:.4"' : ''}>${ico('mas')}</button></div><div class="ayuda">En tramos de 15 minutos.</div></div>
     <div class="campo"><span class="etiqueta">Precio</span><div class="seg"><button class="${d.t === 'fijo' ? 'on' : ''}" data-act="sv-tipo:fijo">Fijo</button><button class="${d.t === 'desde' ? 'on' : ''}" data-act="sv-tipo:desde">Desde</button></div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:10px;max-width:180px"><input data-in="sv-p" inputmode="decimal" aria-label="Precio en euros" value="${esc(d.pTxt)}" style="text-align:right" class="${e.err && !(d.p > 0) ? 'mal' : ''}"><b>€</b></div>
-      ${e.err && !(d.p > 0) ? `<div class="err">${ico('alerta', 16)} Pon un precio</div>` : `<div class="ayuda">${d.t === 'fijo' ? 'La clienta ve el precio tal cual.' : 'La clienta ve «desde» delante del precio, también en el total.'}</div>`}</div>
+      ${e.err && !(d.p > 0) ? `<div class="err">${ico('alerta', 16)} Pon un precio</div>` : `<div class="ayuda">${d.t === 'fijo' ? 'El cliente ve el precio tal cual.' : 'El cliente ve «desde» delante del precio, también en el total.'}</div>`}</div>
     ${d.t === 'desde' ? `<div class="campo"><label for="svnota">Nota del precio <span class="secundario" style="font-weight:400">(opcional)</span></label><input id="svnota" data-in="sv-nota" maxlength="40" placeholder="Según el largo del pelo" value="${esc(d.nota)}"></div>` : ''}
-    <div class="grupo"><button class="fila-sw" data-act="sv-online"><span>Se puede reservar online<small>${d.online ? 'Sale en la app de tus clientas.' : 'Solo se apunta desde el salón (por ejemplo, para hablarlo antes).'}</small></span>${sw(d.online)}</button></div>
+    <div class="grupo"><button class="fila-sw" data-act="sv-online"><span>Se puede reservar online<small>${d.online ? 'Sale en la app de tus clientes.' : 'Solo se apunta desde el salón (por ejemplo, para hablarlo antes).'}</small></span>${sw(d.online)}</button></div>
     <div class="grupo"><h2>Lo hacen</h2>${sal.pelus.map(p => { const on = d.pelus.includes(p.id); return `<button class="fila-sw" data-act="sv-pelu:${p.id}"><span>${esc(p.n)}</span><span class="casilla cuadrada ${on ? 'on' : ''}">${on ? ico('check', 16, 3) : ''}</span></button>`; }).join('')}</div>
     <button class="btn-pri mt16" data-act="sv-guardar">Guardar</button>
     ${e.id ? `<div class="centro"><button class="enlace rojo" data-act="sv-borrar">${ico('papelera', 16)} Borrar servicio</button></div>` : ''}
@@ -1409,7 +1414,7 @@ function vSalon() {
       ${k.ajustado ? aviso('info', 'Hemos ajustado un poco tu color para que se lea bien.', 'paleta') : ''}
       <div class="etiqueta mt16">Estilo</div><div class="seg"><button class="${sal.estilo === 'a' ? 'on' : ''}" data-act="est:a">${ico('sol', 16)} Claro</button><button class="${sal.estilo === 'b' ? 'on' : ''}" data-act="est:b">${ico('luna', 16)} Oscuro</button></div>
       <div class="campo"><label for="scorto">Nombre bajo el icono</label><div style="display:flex;gap:12px;align-items:center">${iconoApp(sal, 52)}<input id="scorto" data-in="s-corto" maxlength="12" value="${esc(sal.corto)}"></div><div class="ayuda">Hasta 12 letras. Sale al instalar la app en el móvil.</div></div>
-      <button class="btn ancho mt16" data-act="ver-cli">${ico('ojo', 18)} Ver como clienta</button>
+      <button class="btn ancho mt16" data-act="ver-cli">${ico('ojo', 18)} Ver como cliente</button>
     </div>
     <div class="grupo"><h2>Datos</h2>
       <div class="campo" style="margin-top:0"><label for="snom">Nombre</label><input id="snom" data-in="s-nombre" maxlength="32" value="${esc(sal.nombre)}"></div>
@@ -1421,10 +1426,10 @@ function vSalon() {
       <div class="etiqueta">Lo más tarde para reservar</div><div class="chips envolver">${[1, 2, 4, 24].map(h => ch(sal.antMinH === h, 'ant:' + h, `${h} h antes`)).join('')}</div>
       <div class="etiqueta mt12">Hasta cuándo se puede reservar</div><div class="chips envolver">${[14, 30, 60].map(d => ch(sal.antMaxD === d, 'max:' + d, `${d} días`)).join('')}</div>
       <div class="etiqueta mt12">Plazo para cambiar o cancelar online</div><div class="chips envolver">${[12, 24, 48].map(h => ch(sal.plazoH === h, 'plazo:' + h, `${h} h`)).join('')}</div>
-      <div class="linea-info">${ico('info', 16)}<span>La clienta lee: «Si no puedes venir, avísanos con ${sal.plazoH} horas».</span></div>
+      <div class="linea-info">${ico('info', 16)}<span>El cliente lee: «Si no puedes venir, avísanos con ${sal.plazoH} horas».</span></div>
     </div>
-    <div class="grupo"><h2>Recordatorio a tus clientas</h2>
-      <p style="margin:0;font-size:15px">El día antes, por el primer canal que tenga cada clienta: <b>notificación → correo → alarma del calendario</b>. Incluido en tu plan.</p>
+    <div class="grupo"><h2>Recordatorio a tus clientes</h2>
+      <p style="margin:0;font-size:15px">El día antes, <b>por WhatsApp</b> si el cliente lo permite al reservar; si no, <b>por correo</b>. Incluido en tu plan.</p>
       <div class="fila-sw mt8" style="border-top:1px solid var(--linea);padding-top:8px"><span>SMS de respaldo <span class="etq">Extra</span><small>Bono, no contratado. Solo para quien no tenga avisos ni correo.</small></span><button class="btn sm" data-act="bono">Ver bono</button></div>
     </div>
     <div class="grupo"><h2>Avisos de reservas</h2><p style="margin:0;font-size:15px">Te avisamos de cada reserva y cancelación online en esta app y en <b>${esc(sal.mail)}</b>.</p></div>
@@ -1432,7 +1437,7 @@ function vSalon() {
       <div class="enlace-caja">${ico('enlace', 16)}<span>${esc(enlace)}</span><button class="btn sm" data-act="copiar">${ico('copiar', 16)} Copiar</button></div>
       <div style="display:flex;gap:14px;align-items:center;margin-top:12px"><div class="qr">${qrSvg(enlace)}</div><div><p class="pequeno" style="margin:0 0 8px">Para el escaparate, Instagram o Google. QR de ejemplo.</p><button class="btn sm" data-act="qr">${ico('descargar', 16)} Descargar QR</button></div></div>
     </div>
-    <button class="btn ancho mt16" data-act="ver-cli">${ico('ojo', 18)} Vista previa como clienta</button>
+    <button class="btn ancho mt16" data-act="ver-cli">${ico('ojo', 18)} Vista previa como cliente</button>
   </div></div>`;
 }
 
@@ -1477,7 +1482,7 @@ function hAlta() {
   let cuerpo = '';
   if (h.paso === 1) cuerpo = `<div class="campo"><label for="aln">Nombre del salón</label><input id="aln" data-in="al-n" maxlength="30" value="${esc(h.n)}" autocomplete="off" placeholder="Por ejemplo: Peluquería Brisa"><div class="ayuda">Su enlace: <b>${esc(slugDe(h.n || 'nombredelsalon'))}.dominio.es</b></div></div>
       <div class="campo"><label for="alj">Nombre del jefe</label><input id="alj" data-in="al-jefe" maxlength="20" value="${esc(h.jefe)}" autocomplete="off"></div>
-      <p class="pequeno mt8">Lleva servicios y horario de ejemplo para editar. Las clientas se pueden importar después.</p>`;
+      <p class="pequeno mt8">Lleva servicios y horario de ejemplo para editar. Los clientes se pueden importar después.</p>`;
   else if (h.paso === 2) cuerpo = `<div class="etiqueta mt8">Estilo</div><div class="seg"><button class="${h.estilo === 'a' ? 'on' : ''}" data-act="al-est:a">${ico('sol', 16)} Claro</button><button class="${h.estilo === 'b' ? 'on' : ''}" data-act="al-est:b">${ico('luna', 16)} Oscuro</button></div>
       <div class="etiqueta mt16">Color de marca</div><div class="colores">${COLORES.map(([c, n]) => `<button class="color-bt ${h.color.toUpperCase() === c ? 'on' : ''}" style="background:${c}" data-act="al-col:${c}" aria-label="${n}"></button>`).join('')}<label class="color-bt color-otro" aria-label="Otro color"><input type="color" data-in="al-color" value="${esc(h.color.toLowerCase())}"></label></div>
       <div class="etiqueta mt16">Así se verá</div><div class="mini-portada" style="background:${TEMA[h.estilo].sup};border-color:${h.estilo === 'b' ? '#33363A' : '#E6DDD3'}"><div style="height:80px;background:repeating-linear-gradient(115deg, rgba(255,255,255,.07) 0 2px, transparent 2px 18px), linear-gradient(160deg, ${k.marca}, ${k.osc})"></div><div style="padding:10px 12px;text-align:center;color:${h.estilo === 'b' ? '#F3EFE8' : '#2B2420'}"><b style="font-family:${h.estilo === 'b' ? 'Oswald,sans-serif' : 'DM Serif Display,serif'};font-weight:${h.estilo === 'b' ? 600 : 400};font-size:18px;${h.estilo === 'b' ? 'text-transform:uppercase' : ''}">${esc(h.n)}</b><div style="margin-top:8px;border-radius:12px;padding:10px;font-weight:700;background:${k.marca};color:${k.texto}">Reservar cita</div></div></div>
@@ -1510,12 +1515,12 @@ function hD2() {
   let busca = '';
   if (!cl && !h.nueva) {
     const res = q.length >= 2 ? sal.clientas.filter(c => c.n.toLowerCase().includes(q) || (qd.length >= 3 && digitos(c.tel).includes(qd))).slice(0, 4) : [];
-    busca = `<div class="campo buscar" style="margin-top:8px">${ico('buscar', 20)}<input data-in="d2-q" type="search" placeholder="Nombre o teléfono de la clienta" aria-label="Buscar clienta" value="${esc(h.q)}" autocomplete="off"></div>
+    busca = `<div class="campo buscar" style="margin-top:8px">${ico('buscar', 20)}<input data-in="d2-q" type="search" placeholder="Nombre o teléfono del cliente" aria-label="Buscar cliente" value="${esc(h.q)}" autocomplete="off"></div>
       ${res.map(c => `<button class="fila" style="min-height:52px;border-bottom:1px solid var(--linea);width:100%" data-act="d2-cli:${c.id}"><span class="tx"><b style="font-size:15px">${esc(c.n)}</b><span>${esc(c.tel)}</span></span>${ico('sig', 18)}</button>`).join('')}
-      ${q.length >= 2 ? `<button class="enlace" data-act="d2-nueva">${ico('mas', 16)} Nueva clienta «${esc(h.q.trim())}»</button>` : '<p class="pequeno" style="margin:6px 0 0">Escribe 2 letras o 3 números.</p>'}`;
+      ${q.length >= 2 ? `<button class="enlace" data-act="d2-nueva">${ico('mas', 16)} Nuevo cliente «${esc(h.q.trim())}»</button>` : '<p class="pequeno" style="margin:6px 0 0">Escribe 2 letras o 3 números.</p>'}`;
   }
   const clHtml = cl ? `<div class="aviso" style="justify-content:space-between;align-items:center">${ico('persona', 18)}<div style="flex:1"><b>${esc(cl.n)}</b> · ${esc(cl.tel)}</div><button class="enlace" style="min-height:32px" data-act="d2-quitar">Cambiar</button></div>`
-    : h.nueva ? `<div class="grupo" style="margin-top:8px"><h2>Nueva clienta <button class="enlace" style="min-height:28px;text-transform:none;letter-spacing:0" data-act="d2-quitar">Buscar otra</button></h2>
+    : h.nueva ? `<div class="grupo" style="margin-top:8px"><h2>Nuevo cliente <button class="enlace" style="min-height:28px;text-transform:none;letter-spacing:0" data-act="d2-quitar">Buscar otra</button></h2>
         <div class="dos"><div class="campo" style="margin-top:0"><label for="d2n">Nombre</label><input id="d2n" data-in="d2-n" value="${esc(h.nueva.n)}" autocomplete="off"></div><div class="campo" style="margin-top:0"><label for="d2t">Teléfono</label><input id="d2t" data-in="d2-t" type="tel" inputmode="tel" value="${esc(h.nueva.t)}" autocomplete="off"></div></div></div>` : '';
   const lista = sal.servicios.filter(s => p.servicios.includes(s.id));
   const sel = h.srvs.map(srv).filter(Boolean), tot = totalSrv(sel);
@@ -1540,7 +1545,7 @@ function hD3() {
   if (!c) return '<p>Esta cita ya no existe.</p>';
   const cl = cli(c.cid), p = pelu(c.pid), tot = totalSrv(c.srvs), empezada = ABS(c.fecha, c.ini) <= NOW, nv = c.estado === 'novino';
   const cancel = c.estado === 'cancelada';
-  return `<div class="hoja-cab"><div><h3 class="titulo-l cortar">${esc(cl ? cl.n : 'Clienta borrada')}</h3></div><span class="etq ${c.origen === 'online' ? 'marca' : ''}">${ico(c.origen === 'online' ? 'web' : 'lapiz', 12)} ${c.origen === 'online' ? 'Online' : 'A mano'}</span></div>
+  return `<div class="hoja-cab"><div><h3 class="titulo-l cortar">${esc(cl ? cl.n : 'Cliente borrado')}</h3></div><span class="etq ${c.origen === 'online' ? 'marca' : ''}">${ico(c.origen === 'online' ? 'web' : 'lapiz', 12)} ${c.origen === 'online' ? 'Online' : 'A mano'}</span></div>
     ${cl ? `<button class="btn sm" data-act="llamar-cli:${cl.id}">${ico('tel', 16)} ${esc(cl.tel)}</button>` : ''}
     <div class="ficha-cita">
       <div>${ico('cal', 18)} <span>${cap(fLarga(c.fecha))} · ${hm(c.ini)}–${hm(c.fin)}</span></div>
@@ -1580,7 +1585,7 @@ function hD4() {
   const rg = rangoDia(sal, WD(h.fecha)) || [540, 1200];
   const ch = sal.citas.filter(c => c.pid === h.pid && c.fecha === h.fecha && activa(c) && c.ini < h.fin && h.ini < c.fin);
   return `<div class="hoja-cab"><h3 class="titulo-l">Bloquear hueco</h3><span class="secundario">${yo ? 'Para ti' : ''}</span></div>
-    <p class="secundario" style="margin:0">Esa hora deja de salir en la app de las clientas. No cambia el horario.</p>
+    <p class="secundario" style="margin:0">Esa hora deja de salir en la app de los clientes. No cambia el horario.</p>
     ${yo ? '' : `<div class="etiqueta mt12">Peluquero</div><div class="chips envolver">${sal.pelus.map(x => `<button class="chip ${x.id === h.pid ? 'on' : ''}" data-act="d4-pelu:${x.id}"><i style="background:var(--pelu-${x.color})"></i>${esc(x.n)}</button>`).join('')}</div>`}
     <div class="mt12"><label class="etiqueta" for="d4f">Día</label><select id="d4f" class="sel" data-in="d4-fecha">${opcionesFecha(h.fecha, 30, true)}</select></div>
     <div class="dos mt12"><div><label class="etiqueta" for="d4a">Desde</label><select id="d4a" class="sel" data-in="d4-ini">${opcionesHora(rg[0], rg[1] - 15, h.ini)}</select></div><div><label class="etiqueta" for="d4b">Hasta</label><select id="d4b" class="sel" data-in="d4-fin">${opcionesHora(h.ini + 15, rg[1], h.fin)}</select></div></div>
@@ -1597,9 +1602,9 @@ function hAusencia() {
   return `<div class="hoja-cab"><h3 class="titulo-l">Añadir ausencia</h3><span class="secundario">${esc(p.n)}</span></div>
     <div class="chips envolver">${['Vacaciones', 'Día libre', 'Médico', 'Formación'].map(m => `<button class="chip ${h.motivo === m ? 'on' : ''}" data-act="aus-mot:${m}">${m}</button>`).join('')}</div>
     <div class="dos mt12"><div><label class="etiqueta" for="ausd">Desde</label><select id="ausd" class="sel" data-in="aus-desde">${o1}</select></div><div><label class="etiqueta" for="aush">Hasta (incluido)</label><select id="aush" class="sel" data-in="aus-hasta">${o2}</select></div></div>
-    ${ch.length ? `<div class="aviso ambar">${ico('alerta', 18)}<div><b>Hay ${ch.length} ${ch.length === 1 ? 'cita' : 'citas'} en esas fechas.</b> No se cancelan solas: muévelas o llama a esas clientas.<ul>${ch.slice(0, 6).map(c => { const cl = cli(c.cid); return `<li>${cap(fCorta(c.fecha))}, ${hm(c.ini)} · ${esc(cl ? cl.n : '—')} · <span style="white-space:nowrap">${esc(cl ? cl.tel : '')}</span></li>`; }).join('')}${ch.length > 6 ? `<li>y ${ch.length - 6} más</li>` : ''}</ul><button class="enlace" data-act="ag-ver:${ch[0].fecha}:${p.id}">Ver en la agenda</button></div></div>` : aviso('ok', 'No hay citas en esas fechas.')}
+    ${ch.length ? `<div class="aviso ambar">${ico('alerta', 18)}<div><b>Hay ${ch.length} ${ch.length === 1 ? 'cita' : 'citas'} en esas fechas.</b> No se cancelan solas: muévelas o llama a esos clientes.<ul>${ch.slice(0, 6).map(c => { const cl = cli(c.cid); return `<li>${cap(fCorta(c.fecha))}, ${hm(c.ini)} · ${esc(cl ? cl.n : '—')} · <span style="white-space:nowrap">${esc(cl ? cl.tel : '')}</span></li>`; }).join('')}${ch.length > 6 ? `<li>y ${ch.length - 6} más</li>` : ''}</ul><button class="enlace" data-act="ag-ver:${ch[0].fecha}:${p.id}">Ver en la agenda</button></div></div>` : aviso('ok', 'No hay citas en esas fechas.')}
     <button class="btn-pri mt16" data-act="aus-guardar">${ch.length ? 'Guardar igualmente' : 'Guardar ausencia'}</button>
-    <p class="pequeno centro mt8">Esos días dejan de salir en la app de las clientas.</p>`;
+    <p class="pequeno centro mt8">Esos días dejan de salir en la app de los clientes.</p>`;
 }
 function hoja() {
   const h = S.sheet; if (!h) return '';
@@ -1659,31 +1664,31 @@ const FNS = [
   ['cli', 'fuera-plazo', 'Mi cita, fuera de plazo', 'A menos de 24 horas: «Llama al salón».', 'C6'],
   ['cli', 'tus-datos', 'Tus datos en este móvil', 'Cambiarlos o borrarlos.', 'C6'],
   ['sal', 'agenda', 'Agenda del día', 'Por peluquero, «ahora», huecos libres, bloqueos, online o a mano.', 'D1'],
-  ['sal', 'nueva-cita', 'Apuntar una llamada', 'Buscar o crear la clienta, servicio y guardar. Avisa si se solapa.', 'D2'],
+  ['sal', 'nueva-cita', 'Apuntar una llamada', 'Buscar o crear el cliente, servicio y guardar. Avisa si se solapa.', 'D2'],
   ['sal', 'detalle', 'Detalle de una cita', 'Mover, cancelar, no vino o vino, con deshacer.', 'D3'],
   ['sal', 'bloquear', 'Bloquear un hueco', 'Comida o médico: deja de salir online.', 'D4'],
-  ['sal', 'clientas', 'Clientas', 'Buscador y ficha con próximas, pasadas y «no vino».', 'D5'],
+  ['sal', 'clientas', 'Clientes', 'Buscador y ficha con próximas, pasadas y «no vino».', 'D5'],
   ['sal', 'equipo', 'Equipo', 'Horario, servicios, ausencias y acceso.', 'D6'],
   ['sal', 'servicios-salon', 'Servicios', 'Tramos de 15 min, fijo o «desde» y vista previa.', 'D7'],
   ['sal', 'imagen', 'Tu salón y tu imagen', 'Color, estilo, logo, enlace y QR.', 'D8'],
-  ['sal', 'peluquero', 'Entrar como peluquero', 'Ve la agenda de todos y apunta para cualquiera. 3 secciones: Agenda, Clientas y Mi horario.', 'Papel'],
+  ['sal', 'peluquero', 'Entrar como peluquero', 'Ve la agenda de todos y apunta para cualquiera. 3 secciones: Agenda, Clientes y Mi horario.', 'Papel'],
   ['sal', 'comercial', 'Vista de la comercial', 'Sus salones con su estado, alta en 3 pasos y «Entrar en el salón».', 'A1'],
-  ['junto', 'r-reserva', 'Reserva y mírala en la agenda', 'Haz la reserva como clienta: entra al momento en el salón.', '1'],
-  ['junto', 'r-bloqueo', 'Bloquea y desaparece', 'Bloquea una hora y deja de salir a la clienta.', '2'],
+  ['junto', 'r-reserva', 'Reserva y mírala en la agenda', 'Haz la reserva como cliente: entra al momento en el salón.', '1'],
+  ['junto', 'r-bloqueo', 'Bloquea y desaparece', 'Bloquea una hora y deja de salir al cliente.', '2'],
   ['junto', 'r-ausencia', 'Vacaciones con citas', 'Pon unos días libres y mira el aviso de choque.', '3'],
-  ['junto', 'r-desde', 'Un servicio «desde» nuevo', 'Créalo y míralo como clienta.', '4'],
-  ['junto', 'r-color', 'Cambia el color y el estilo', 'Cambia toda la app, también la de la clienta.', '5']
+  ['junto', 'r-desde', 'Un servicio «desde» nuevo', 'Créalo y míralo como cliente.', '4'],
+  ['junto', 'r-color', 'Cambia el color y el estilo', 'Cambia toda la app, también la del cliente.', '5']
 ];
 function guiaHtml() {
   const li = f => `<li><button class="fn ${S.fn === f[1] ? 'on' : ''}" data-act="fn:${f[1]}"><span class="n">${f[4]}</span><span class="tx"><b>${f[2]}</b><span>${f[3]}</span></span><span class="ver">Ver ›</span></button></li>`;
   const salBt = (id, t) => { const s = S.salones[id], k = colores(s.color, s.estilo); return `<button class="${S.sid === id ? 'on' : ''}" data-act="salon:${id}"><span class="mini" style="background:${s.conFoto ? '#000' : `linear-gradient(160deg, ${k.marca}, ${k.osc})`}">${s.conFoto ? ESCENAS[s.escena] : `<span style="color:${k.texto};font-family:${s.estilo === 'b' ? 'Oswald,sans-serif' : 'DM Serif Display,serif'};font-size:26px;display:grid;place-items:center;height:100%">${esc(mono(s))}</span>`}</span>${t}</button>`; };
   const pista = S.pista ? `<div class="pista"><b>Siguiente paso</b><span>${S.pista.txt}</span>${S.pista.btn ? `<button data-act="${S.pista.act}">${S.pista.btn} ›</button>` : ''}</div>` : '';
   return `<h2>Toca lo que quieras</h2>
-  <p class="gi">La versión mínima: la clienta pide cita en 5 toques, sin cuenta, y el salón la ve al momento. Todo va sobre los mismos datos: lo que hagas en un lado se ve en el otro.</p>
+  <p class="gi">La versión mínima: el cliente pide cita en 5 toques, sin cuenta, y el salón la ve al momento. Todo va sobre los mismos datos: lo que hagas en un lado se ve en el otro.</p>
   ${pista}
   <div class="gg">Salón de ejemplo</div>
   <div class="salones">${salBt('alba', 'Peluquería clara, con foto')}${salBt('faro', 'Barbería oscura, con foto')}${salBt('mar', 'Clara, sin foto ni logo')}</div>
-  <div class="gg">La clienta, sin cuenta</div><ol class="fns">${FNS.filter(f => f[0] === 'cli').map(li).join('')}</ol>
+  <div class="gg">El cliente, sin cuenta</div><ol class="fns">${FNS.filter(f => f[0] === 'cli').map(li).join('')}</ol>
   <div class="gg">El salón</div><ol class="fns">${FNS.filter(f => f[0] === 'sal').map(li).join('')}</ol>
   <div class="gg">Pruébalo de punta a punta</div><ol class="fns">${FNS.filter(f => f[0] === 'junto').map(li).join('')}</ol>
   <div class="gfoot"><span>datos inventados · sin back · sin IA<br>Hoy es jueves 26-11-2026 y son las 10:40 (fijo).</span><button data-act="reiniciar">${ico('reiniciar', 16)} Empezar de cero</button></div>`;
@@ -1724,8 +1729,8 @@ function pantalla() {
     case 'yo': html = vFichaPelu(yo, 'yo'); break;
     default: html = vAgenda();
   }
-  const tabs = yo ? [['agenda', 'cal', 'Agenda'], ['clientas', 'grupo', 'Clientas'], ['yo', 'reloj', 'Mi horario']]
-    : [['agenda', 'cal', 'Agenda'], ['clientas', 'grupo', 'Clientas'], ['equipo', 'tijera', 'Equipo'], ['servicios', 'lista', 'Servicios'], ['salon', 'tienda', 'Salón']];
+  const tabs = yo ? [['agenda', 'cal', 'Agenda'], ['clientas', 'grupo', 'Clientes'], ['yo', 'reloj', 'Mi horario']]
+    : [['agenda', 'cal', 'Agenda'], ['clientas', 'grupo', 'Clientes'], ['equipo', 'tijera', 'Equipo'], ['servicios', 'lista', 'Servicios'], ['salon', 'tienda', 'Salón']];
   return html + `<nav class="nav" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([k, i, t]) => `<button class="${S.p.sec === k ? 'on' : ''}" data-act="sec:${k}" ${S.p.sec === k ? 'aria-current="page"' : ''}><span class="pildora">${ico(i, 22)}</span>${t}</button>`).join('')}</nav>`;
 }
 function toastHtml() {
@@ -1740,7 +1745,7 @@ function flotaHtml() {
 }
 function renderTop() {
   const sal = SAL(), j = jefeDe(sal), pe = sal.pelus[1];
-  const seg1 = `<div class="seg" role="group" aria-label="Vista"><button class="${S.vista === 'clienta' ? 'on' : ''}" data-act="vista:clienta">Clienta</button><button class="${S.vista === 'salon' ? 'on' : ''}" data-act="vista:salon">Salón</button><button class="${S.vista === 'comercial' ? 'on' : ''}" data-act="vista:comercial">Comercial</button></div>`;
+  const seg1 = `<div class="seg" role="group" aria-label="Vista"><button class="${S.vista === 'clienta' ? 'on' : ''}" data-act="vista:clienta">Cliente</button><button class="${S.vista === 'salon' ? 'on' : ''}" data-act="vista:salon">Salón</button><button class="${S.vista === 'comercial' ? 'on' : ''}" data-act="vista:comercial">Comercial</button></div>`;
   const seg2 = (corto) => S.vista === 'salon' ? `<div class="seg" role="group" aria-label="Papel"><button class="${S.papel === 'jefe' ? 'on' : ''}" data-act="papel:jefe">${corto ? 'Jefe' : `Jefe (${esc(j.n)})`}</button><button class="${S.papel === 'pelu' ? 'on' : ''}" data-act="papel:pelu">${corto ? 'Peluquero' : `Peluquero (${esc(pe.n)})`}</button></div>` : '';
   if (MODO) {
     const nombre = MODO_TXT[MODO], volver = enCasaModo() ? '' : `<button data-act="modo-volver">‹ ${MODO === 'cliente' ? 'Volver' : 'Volver al panel'}</button>`;
@@ -1910,7 +1915,7 @@ function act_(a) {
       if (S.c.reservando) break;
       if (!b.cambio) { const e = validar(); S.c.err = e; if (Object.keys(e).length) break; const cl = clientaPorTel(S.c.form.tel); if (cl && citasFuturas(cl).length >= 2) break; }
       S.c.reservando = true;
-      after(900, () => { S.c.reservando = false; confirmarReserva(); render(); });
+      after(900, () => { S.c.reservando = false; confirmarReserva(); medir(b.cambio ? 'Demo: cambiar cita' : 'Demo: confirmar reserva'); render(); });
       break;
     }
     case 'c-ver': nav(); S.c.citaVer = x; S.c.cancelada = null; S.c.pant = 'c6'; break;
@@ -1963,7 +1968,7 @@ function act_(a) {
     case 'd2-guardar': {
       let cl = h.cid ? cli(h.cid) : null;
       if (!cl && h.nueva) { if (h.nueva.n.trim().length < 2 || digitos(h.nueva.t).length !== 9) { h.err = 'Pon el nombre y un teléfono de 9 cifras.'; break; } const ex = sal.clientas.find(c => digitos(c.tel) === digitos(h.nueva.t)); cl = ex || { id:nid('c'), n:h.nueva.n.trim(), tel:formatoTel(h.nueva.t), mail:'', nota:'' }; if (!ex) sal.clientas.push(cl); }
-      if (!cl) { h.err = 'Elige la clienta o crea una nueva.'; break; }
+      if (!cl) { h.err = 'Elige el cliente o crea uno nuevo.'; break; }
       if (!h.srvs.length) { h.err = 'Elige al menos un servicio.'; break; }
       const c = crearCita(sal, { pid:h.pid, cid:cl.id, fecha:h.fecha, ini:h.ini, srvIds:h.srvs, origen:'mano' });
       nav(); irPanel({ fecha:c.fecha, filtro:S.p.filtro === 'todos' || S.p.filtro === c.pid ? S.p.filtro : 'todos' }); S.p.scrollA = c.ini; FRESH.cita = c.id;
@@ -1997,8 +2002,8 @@ function act_(a) {
       const bq = { id:nid('b'), pid:h.pid, fecha:h.fecha, ini:h.ini, fin:h.fin, motivo:h.motivo.trim() };
       sal.bloqueos.push(bq); const p = pelu(bq.pid);
       nav(); irPanel({ fecha:bq.fecha, filtro:S.p.filtro === 'todos' ? 'todos' : bq.pid }); S.p.scrollA = bq.ini;
-      toast(`Bloqueado ${hm(bq.ini)}–${hm(bq.fin)}. Ya no sale online.`, { undo:() => { sal.bloqueos = sal.bloqueos.filter(q => q !== bq); }, btn:['Ver como clienta', `ver-cli:${p.id}:${bq.fecha}`] });
-      if (S.fn === 'r-bloqueo') S.pista = { txt:`Hecho. Ahora mira las horas de ${esc(p.n)} del ${fMedia(bq.fecha)} como clienta: ya no salen de ${hm(bq.ini)} a ${hm(bq.fin)}.`, btn:'Ver como clienta', act:`ver-cli:${p.id}:${bq.fecha}` };
+      toast(`Bloqueado ${hm(bq.ini)}–${hm(bq.fin)}. Ya no sale online.`, { undo:() => { sal.bloqueos = sal.bloqueos.filter(q => q !== bq); }, btn:['Ver como cliente', `ver-cli:${p.id}:${bq.fecha}`] });
+      if (S.fn === 'r-bloqueo') S.pista = { txt:`Hecho. Ahora mira las horas de ${esc(p.n)} del ${fMedia(bq.fecha)} como cliente: ya no salen de ${hm(bq.ini)} a ${hm(bq.fin)}.`, btn:'Ver como cliente', act:`ver-cli:${p.id}:${bq.fecha}` };
       break;
     }
     case 'bloq': abrirHoja({ tipo:'bloq', id:x }); break;
@@ -2018,7 +2023,7 @@ function act_(a) {
     case 'ficha-tab': S.p.fichaTab = x; break;
     case 'llamar-cli': { const c = cli(x); toast(`Llamaría a ${esc(pila(c.n))}: ${esc(c.tel)} (simulado)`); break; }
     case 'cli-borrar': { const c = cli(x); abrirHoja({ tipo:'confirm', titulo:`¿Borrar a ${esc(c.n)}?`, texto:'Se borran sus datos y todas sus citas, también las próximas. Hazlo si ella te lo pide.', si:'cli-borrar-si:' + x, siTxt:'Sí, borrar', peligro:true }); break; }
-    case 'cli-borrar-si': { const c = cli(x), antesC = sal.clientas, antesCi = sal.citas; sal.clientas = sal.clientas.filter(q => q !== c); sal.citas = sal.citas.filter(q => q.cid !== c.id); nav(); S.p.clienta = null; toast(`${esc(c.n)} borrada, con sus citas.`, { undo:() => { sal.clientas = antesC; sal.citas = antesCi; } }); break; }
+    case 'cli-borrar-si': { const c = cli(x), antesC = sal.clientas, antesCi = sal.citas; sal.clientas = sal.clientas.filter(q => q !== c); sal.citas = sal.citas.filter(q => q.cid !== c.id); nav(); S.p.clienta = null; toast(`Borrado: ${esc(c.n)}, con sus citas.`, { undo:() => { sal.clientas = antesC; sal.citas = antesCi; } }); break; }
 
     /* --- D6 equipo y «Yo» --- */
     case 'pelu-abrir': nav(); S.p.pelu = x; break;
@@ -2029,7 +2034,7 @@ function act_(a) {
       const usados = new Set(sal.pelus.map(p => p.color));
       const p = { id:nid('p'), n:cap(n), ini:inicialesDe(n).padEnd(1, '?'), g:'f', jefe:false, color:[1, 2, 3, 4].find(c => !usados.has(c)) || 4, horario:clone(HP.completo), servicios:sal.servicios.map(s => s.id), ausencias:[], acceso:{ estado:'no', mail:'', papel:'pelu' }, avisosCitas:true };
       if (p.ini.length === 1) p.ini = (n.slice(0, 2)).toUpperCase();
-      sal.pelus.push(p); nav(); S.p.pelu = p.id; toast(`${esc(p.n)} ya sale en la app de tus clientas.`, { btn:['Ver', 'ver-cli'] });
+      sal.pelus.push(p); nav(); S.p.pelu = p.id; toast(`${esc(p.n)} ya sale en la app de tus clientes.`, { btn:['Ver', 'ver-cli'] });
       break;
     }
     case 'hor': {
@@ -2077,8 +2082,8 @@ function act_(a) {
       sal.pelus.forEach(p => { const tiene = p.servicios.includes(s.id), debe = d.pelus.includes(p.id); if (debe && !tiene) p.servicios.push(s.id); if (!debe && tiene) p.servicios = p.servicios.filter(q => q !== s.id); });
       nav(); S.p.serv = null;
       const quien = d.pelus[0] || 'any';
-      toast(s.online ? `Guardado: ${esc(s.n)}, ${precioTxt(s.p, s.t === 'desde')}.` : `Guardado: ${esc(s.n)}. Solo se apunta desde el salón.`, { btn:s.online ? ['Ver como clienta', 'ver-cli-srv:' + (d.pelus.length > 1 ? 'any' : quien)] : null });
-      if (S.fn === 'r-desde') S.pista = { txt:`Guardado. Ahora míralo como clienta: sale «desde ${euros(s.p)}» y el total también lleva «desde».`, btn:'Ver como clienta', act:'ver-cli-srv:' + (d.pelus.length > 1 ? 'any' : quien) };
+      toast(s.online ? `Guardado: ${esc(s.n)}, ${precioTxt(s.p, s.t === 'desde')}.` : `Guardado: ${esc(s.n)}. Solo se apunta desde el salón.`, { btn:s.online ? ['Ver como cliente', 'ver-cli-srv:' + (d.pelus.length > 1 ? 'any' : quien)] : null });
+      if (S.fn === 'r-desde') S.pista = { txt:`Guardado. Ahora míralo como cliente: sale «desde ${euros(s.p)}» y el total también lleva «desde».`, btn:'Ver como cliente', act:'ver-cli-srv:' + (d.pelus.length > 1 ? 'any' : quien) };
       break;
     }
     case 'sv-borrar': { const s = srv(S.p.serv.id); abrirHoja({ tipo:'confirm', titulo:`¿Borrar «${esc(s.n)}»?`, texto:'Deja de salir en la app. Las citas que ya lo tienen no cambian.', si:'sv-borrar-si:' + s.id, siTxt:'Sí, borrar', peligro:true }); break; }
@@ -2104,7 +2109,7 @@ function act_(a) {
         pelus:[[cap(h.jefe.trim()), 'X', 'f', 'completo'], ['Nico', 'P', 'm', 'tarde']] });
       const s2 = crearSalon(id, pre); const jn = h.jefe.trim(); s2.pelus[0].ini = (jn.split(/\s+/).length > 1 ? inicialesDe(jn) : jn.slice(0, 2)).toUpperCase();
       S.salones[id] = s2; S.sheet = null;
-      toast(`${esc(s2.nombre)} dado de alta. Acceso enviado a ${esc(h.mail.trim())} (simulado).`, { btn:['Ver como clienta', 'com-vercli:' + id], ms:7000 });
+      toast(`${esc(s2.nombre)} dado de alta. Acceso enviado a ${esc(h.mail.trim())} (simulado).`, { btn:['Ver como cliente', 'com-vercli:' + id], ms:7000 });
       break;
     }
     case 'com-vercli': nav(); S.sid = x; S.vista = 'clienta'; S.c.pant = 'c1'; S.c.bk = null; Object.assign(S.p, { fecha:HOY, filtro:'todos', clienta:null, pelu:null, serv:null }); break;
@@ -2165,7 +2170,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]');
   if (!t || t.disabled) return;
   if (t.tagName === 'LABEL') return;
-  e.preventDefault(); act(t.dataset.act);
+  e.preventDefault(); medirAccion(t.dataset.act); act(t.dataset.act);
 });
 const alEscribir = e => { const el = e.target; if (!el.dataset || !el.dataset.in) return; try { if (entrada(el) !== false) render(); } catch (err) { fallo('input', err); } };
 document.addEventListener('input', alEscribir);
@@ -2209,21 +2214,21 @@ function abrirFn(id) {
     case 'equipo': S.papel = 'jefe'; irPanel({ sec:'equipo', pelu:sal.pelus[1].id }); break;
     case 'servicios-salon': { S.papel = 'jefe'; irPanel({ sec:'servicios' }); act_('sv-abrir:' + sDesde); break; }
     case 'imagen': S.papel = 'jefe'; irPanel({ sec:'salon' }); break;
-    case 'peluquero': S.papel = 'pelu'; irPanel({ fecha:HOY, filtro:sal.pelus[1].id }); S.pista = { txt:`${esc(sal.pelus[1].n)} ve las columnas de sus compañeros y apunta citas para cualquiera. En «Mi horario» cambia su horario y a ${esc(jefeDe(sal).n)} le llega un aviso. No ve Equipo, Servicios ni Salón, ni puede borrar clientas.`, btn:'Abrir «Mi horario»', act:'sec:yo' }; break;
-    case 'r-reserva': cli1(); S.c.pant = 'c1'; S.c.bk = null; S.pista = { txt:'Reserva como clienta: peluquero, servicio, hora y tus datos. Al terminar, mírala en la agenda.' }; break;
+    case 'peluquero': S.papel = 'pelu'; irPanel({ fecha:HOY, filtro:sal.pelus[1].id }); S.pista = { txt:`${esc(sal.pelus[1].n)} ve las columnas de sus compañeros y apunta citas para cualquiera. En «Mi horario» cambia su horario y a ${esc(jefeDe(sal).n)} le llega un aviso. No ve Equipo, Servicios ni Salón, ni puede borrar clientes.`, btn:'Abrir «Mi horario»', act:'sec:yo' }; break;
+    case 'r-reserva': cli1(); S.c.pant = 'c1'; S.c.bk = null; S.pista = { txt:'Reserva como cliente: peluquero, servicio, hora y tus datos. Al terminar, mírala en la agenda.' }; break;
     case 'r-bloqueo': {
       // El primer día (desde mañana) en que alguien tiene al menos dos horas libres online
       S.papel = 'jefe'; let f = null, p = p0, t = 660;
       for (let i = 1; i <= 12 && !f; i++) { const d = sumD(HOY, i); for (const q of sal.pelus) { const sq = (q.servicios.map(srv).find(s => s && s.online) || sal.servicios[0]).id; const hs = huecos(sal, q.id, [sq], d); if (hs.length >= 2) { f = d; p = q; t = hs[0].t; break; } } }
       f = f || sumD(HOY, 2);
       irPanel({ fecha:f, filtro:p.id }); S.p.scrollA = t; abrirD4(p.id, f, t);
-      S.pista = { txt:`Pulsa «Bloquear». Antes, si quieres, mira las horas de ${esc(p.n)} del ${fMedia(f)} como clienta: ahora sale la de las ${hm(t)}.`, btn:'Ver antes como clienta', act:`ver-cli:${p.id}:${f}` };
+      S.pista = { txt:`Pulsa «Bloquear». Antes, si quieres, mira las horas de ${esc(p.n)} del ${fMedia(f)} como cliente: ahora sale la de las ${hm(t)}.`, btn:'Ver antes como cliente', act:`ver-cli:${p.id}:${f}` };
       break;
     }
     case 'r-ausencia': { S.papel = 'jefe'; const p = sal.pelus[1]; irPanel({ sec:'equipo', pelu:p.id }); abrirHoja({ tipo:'aus', pid:p.id, desde:sumD(HOY, 1), hasta:sumD(HOY, 1), motivo:'Día libre' }); S.pista = { txt:'Cambia las fechas: si hay citas, sale el aviso con la lista para moverlas o llamar.' }; break; }
-    case 'r-desde': { S.papel = 'jefe'; irPanel({ sec:'servicios' }); S.p.serv = { id:null, d:{ n:sal.id === 'faro' ? 'Diseño de barba' : 'Mechas balayage', d:150, p:60, pTxt:'60', t:'desde', nota:sal.id === 'faro' ? 'Según la barba' : 'Según el largo del pelo', online:true, pelus:sal.pelus.map(p => p.id) } }; S.pista = { txt:'Mira la vista previa y pulsa «Guardar». Después, míralo como clienta.' }; break; }
+    case 'r-desde': { S.papel = 'jefe'; irPanel({ sec:'servicios' }); S.p.serv = { id:null, d:{ n:sal.id === 'faro' ? 'Diseño de barba' : 'Mechas balayage', d:150, p:60, pTxt:'60', t:'desde', nota:sal.id === 'faro' ? 'Según la barba' : 'Según el largo del pelo', online:true, pelus:sal.pelus.map(p => p.id) } }; S.pista = { txt:'Mira la vista previa y pulsa «Guardar». Después, míralo como cliente.' }; break; }
     case 'comercial': S.vista = 'comercial'; break;
-    case 'r-color': S.papel = 'jefe'; irPanel({ sec:'salon' }); S.pista = { txt:'Toca un color o cambia a «Oscuro»: cambia toda la app. Prueba el rosa pastel para ver el ajuste de contraste.', btn:'Ver como clienta', act:'ver-cli' }; break;
+    case 'r-color': S.papel = 'jefe'; irPanel({ sec:'salon' }); S.pista = { txt:'Toca un color o cambia a «Oscuro»: cambia toda la app. Prueba el rosa pastel para ver el ajuste de contraste.', btn:'Ver como cliente', act:'ver-cli' }; break;
   }
   render();
 }
@@ -2231,6 +2236,33 @@ window.act = act; window.abrirFn = abrirFn;
 // Para probar los modos sin cambiar la URL (el panel integrado pierde los parámetros)
 window.ponerModo = mm => { MODO = MODOS[mm] || null; document.body.classList.toggle('modo', !!MODO); if (MODO) { nav(); irModo(); } lastKey = ''; render(); };
 window.demo = { get S() { return S; }, SAL, huecos, colores, contraste };
+
+/* ---------- Analítica (Umami, sin cookies) ----------
+   El ID está en https://peluhora.com/analitica.js (web-peluhora/analitica.js). Si no está puesto,
+   window.umami no existe y esto no hace nada. Mide la entrada a cada papel y los pasos de la reserva. */
+function medir(evento, datos, esperar) {
+  let n = 0;
+  (function intenta() {
+    if (window.umami && typeof window.umami.track === 'function') { try { window.umami.track(evento, datos); } catch (e) {} }
+    else if (esperar && ++n < 20) setTimeout(intenta, 500);   // al abrir, el script de Umami aún está llegando
+  })();
+}
+function medirAccion(a) {
+  const [k, x] = a.split(':');
+  if (k === 'c-pelu') return medir('Demo: empezar reserva');
+  if (k === 'c-horas') return medir('Demo: elegir servicio', { servicios:(S.c.bk && S.c.bk.srvs || []).length });
+  let rol = null;
+  if (k === 'vista' && x !== S.vista) rol = x === 'clienta' ? 'cliente' : x === 'salon' ? (S.papel === 'pelu' ? 'peluquero' : 'jefe') : null;
+  else if (k === 'papel' && x !== S.papel) rol = x === 'pelu' ? 'peluquero' : 'jefe';
+  else if (k === 'salon' && x === 'faro' && S.sid !== 'faro') rol = 'barbería';
+  if (rol) medir('Demo: entrar como ' + rol, { desde:'botón' });
+}
+function medirEntrada() {
+  const rol = S.sid === 'faro' && MODO === 'cliente' ? 'barbería' : MODO;
+  if (!rol) return;
+  let desde = 'enlace'; try { if (window.top !== window) desde = 'web'; } catch (e) { desde = 'web'; }
+  medir('Demo: entrar como ' + rol, { desde }, true);
+}
 
 S = estadoInicial();
 (function arranque() {
@@ -2243,6 +2275,7 @@ S = estadoInicial();
   if (/^pelu/.test((q.get('papel') || '').toLowerCase())) { S.papel = 'pelu'; irPanel({ fecha:HOY, filtro:SAL().pelus[1].id }); }
   const m = MODOS[(q.get('modo') || '').toLowerCase()];
   if (m) { MODO = m; document.body.classList.add('modo'); irModo(); }
+  medirEntrada();
   const v = (q.get('ver') || '').toLowerCase();
   if (FNS.some(f => f[1] === v)) return abrirFn(v);
   render();
